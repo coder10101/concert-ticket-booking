@@ -32,9 +32,9 @@ export function TierCard({
     ? 0
     : Math.min(quantity, tier.available_quantity);
 
-  const decrement = () => setQuantity((q) => Math.max(1, q - 1));
+  const decrement = () => setQuantity(Math.max(1, safeQuantity - 1));
   const increment = () =>
-    setQuantity((q) => Math.min(tier.available_quantity, q + 1));
+    setQuantity(Math.min(tier.available_quantity, safeQuantity + 1));
 
   return (
     <div className={`tier-card tier-${tier.id} ${isSoldOut ? "sold-out" : ""}`}>

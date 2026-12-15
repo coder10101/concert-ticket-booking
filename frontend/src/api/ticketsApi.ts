@@ -1,7 +1,7 @@
 import type { Booking, TicketTier } from "../types/ticket";
 
 export async function fetchTiers(): Promise<TicketTier[]> {
-  const res = await fetch("/api/tickets");
+  const res = await fetch("/api/tickets", { cache: "no-store" });
   if (!res.ok) {
     throw new Error(`Failed to fetch tickets (HTTP ${res.status})`);
   }

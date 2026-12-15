@@ -16,6 +16,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [userName, setUserName] = useState("Alice");
   const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [bookingTierId, setBookingTierId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackBanner | null>(null);
   const [simulatePaymentFailure, setSimulatePaymentFailure] = useState(false);
@@ -25,6 +26,7 @@ export default function App() {
     try {
       const data = await fetchTiers();
       setTiers(data);
+      setLastUpdated(new Date());
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load tickets");
@@ -42,6 +44,7 @@ export default function App() {
         const data = await fetchTiers();
         if (!cancelled) {
           setTiers(data);
+          setLastUpdated(new Date());
           setError(null);
         }
       } catch (err) {
@@ -130,31 +133,38 @@ export default function App() {
           </label>
         </div>
 
-        <button
-          type="button"
-          className="refresh-btn"
-          onClick={loadTiers}
-          disabled={refreshing}
-          aria-label="Refresh ticket availability"
-          title="Refresh availability"
-        >
-          <svg
-            className={`refresh-icon ${refreshing ? "spinning" : ""}`}
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        <div className="refresh-group">
+          {lastUpdated && (
+            <span className="last-updated">
+              Updated {lastUpdated.toLocaleTimeString()}
+            </span>
+          )}
+          <button
+            type="button"
+            className="refresh-btn"
+            onClick={loadTiers}
+            disabled={refreshing}
+            aria-label="Refresh ticket availability"
+            title="Refresh availability"
           >
-            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-            <polyline points="21 3 21 9 15 9" />
-          </svg>
-          <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
-        </button>
+            <svg
+              className={`refresh-icon ${refreshing ? "spinning" : ""}`}
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
+          </button>
+        </div>
       </section>
 
       {feedback && (
