@@ -5,6 +5,7 @@ interface TierCardProps {
   tier: TicketTier;
   onBook: (tierId: string, quantity: number) => void;
   disabled?: boolean;
+  isBooking?: boolean;
 }
 
 const TIER_BADGES: Record<string, string> = {
@@ -13,7 +14,12 @@ const TIER_BADGES: Record<string, string> = {
   ga: "Standard Entry",
 };
 
-export function TierCard({ tier, onBook, disabled = false }: TierCardProps) {
+export function TierCard({
+  tier,
+  onBook,
+  disabled = false,
+  isBooking = false,
+}: TierCardProps) {
   const [quantity, setQuantity] = useState(1);
   const isSoldOut = tier.available_quantity === 0;
   const percentRemaining =
@@ -26,9 +32,9 @@ export function TierCard({ tier, onBook, disabled = false }: TierCardProps) {
     ? 0
     : Math.min(quantity, tier.available_quantity);
 
-  const decrement = () => setQuantity((q) => Math.max(1, q - 1));
+  const decrement = () => setQuantity(Math.max(1, safeQuantity - 1));
   const increment = () =>
-    setQuantity((q) => Math.min(tier.available_quantity, q + 1));
+    setQuantity(Math.min(tier.available_quantity, safeQuantity + 1));
 
   return (
     <div className={`tier-card tier-${tier.id} ${isSoldOut ? "sold-out" : ""}`}>
@@ -101,7 +107,9 @@ export function TierCard({ tier, onBook, disabled = false }: TierCardProps) {
         >
           {isSoldOut
             ? "Sold Out"
-            : `Book ${safeQuantity} ${safeQuantity === 1 ? "Ticket" : "Tickets"}`}
+            : isBooking
+              ? "Processing..."
+              : `Book ${safeQuantity} ${safeQuantity === 1 ? "Ticket" : "Tickets"}`}
         </button>
       </div>
     </div>

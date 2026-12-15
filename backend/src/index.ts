@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { pool } from "./db/pool";
 import { initDb } from "./db/init";
 import ticketsRouter from "./routes/tickets";
+import bookingsRouter from "./routes/bookings";
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/tickets", ticketsRouter);
+app.use("/api/bookings", bookingsRouter);
 
 const port = process.env.PORT || 3001;
 

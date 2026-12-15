@@ -10,6 +10,7 @@ router.get("/", async (_req, res) => {
       FROM ticket_tiers
       ORDER BY price_cents DESC
     `);
+    res.set("Cache-Control", "no-store");
     res.json({ tiers: result.rows });
   } catch (err) {
     console.error("Failed to fetch tickets:", err);
