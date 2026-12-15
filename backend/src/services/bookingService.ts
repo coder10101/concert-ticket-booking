@@ -160,23 +160,3 @@ export async function createBooking(
     client.release();
   }
 }
-
-export async function listRecentBookings(limit = 20) {
-  const result = await pool.query(
-    `SELECT
-       b.id,
-       b.tier_id,
-       t.name AS tier_name,
-       b.user_name,
-       b.quantity,
-       b.total_price_cents,
-       b.status,
-       b.created_at
-     FROM bookings b
-     JOIN ticket_tiers t ON t.id = b.tier_id
-     ORDER BY b.created_at DESC
-     LIMIT $1`,
-    [limit],
-  );
-  return result.rows;
-}

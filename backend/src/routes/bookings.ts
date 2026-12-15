@@ -1,22 +1,7 @@
 import { Router } from "express";
-import {
-  BookingError,
-  createBooking,
-  listRecentBookings,
-} from "../services/bookingService";
+import { BookingError, createBooking } from "../services/bookingService";
 
 const router = Router();
-
-router.get("/", async (_req, res) => {
-  try {
-    const bookings = await listRecentBookings();
-    res.set("Cache-Control", "no-store");
-    res.json({ bookings });
-  } catch (err) {
-    console.error("Failed to fetch bookings:", err);
-    res.status(500).json({ error: "Failed to load bookings" });
-  }
-});
 
 router.post("/", async (req, res) => {
   const idempotencyKey = req.header("Idempotency-Key")?.trim();
