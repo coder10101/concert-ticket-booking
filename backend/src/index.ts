@@ -1,17 +1,15 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { Pool } from "pg";
+import { pool } from "./db/pool";
+import { initDb } from "./db/init";
+import ticketsRouter from "./routes/tickets";
 
 dotenv.config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
 
 app.get("/api/health", async (_req, res) => {
   try {
@@ -23,7 +21,18 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
+app.use("/api/tickets", ticketsRouter);
+
 const port = process.env.PORT || 3001;
-app.listen(port, () => {
-  console.log(`Backend running on http://localhost:${port}`);
+
+async function start() {
+  await initDb();
+  app.listen(port, () => {
+    console.log(`Backend running on http://localhost:${port}`);
+  });
+}
+
+start().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
 });
